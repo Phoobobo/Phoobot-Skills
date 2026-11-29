@@ -46,8 +46,10 @@ tab=$(printf '%s\n' "$info" | jq -er '.tab | select(length > 0)')
 
 **Rex**
 
+用第 2 步核实的完整 block ID。下面假设已确认 `REX_BLOCK` 属于当前对话；若对话宿主返回了不同的 ID，直接将第一行右侧换成那个完整 ID。
+
 ```sh
-parent=${parent:-${REX_BLOCK:?}}
+parent=${REX_BLOCK:?}
 info=$(rex --autostart=false block inspect -s "$parent" "$parent" --json)
 session=$(printf '%s\n' "$info" | jq -er '.session_id')
 tab=$(printf '%s\n' "$info" | jq -er '.block.window_id')
@@ -62,7 +64,8 @@ tab=$(printf '%s\n' "$info" | jq -er '.block.window_id')
 ```sh
 child=$(herdr pane split "$parent" --direction right --cwd "$PWD" --no-focus |
   jq -er '.result.pane.pane_id')
-child_shell_pid=$(herdr pane process-info --pane "$child" | jq -er '.result.process_info.shell_pid')
+child_shell_pid=$(herdr pane process-info --pane "$child" |
+  jq -er '.result.process_info.shell_pid | numbers | select(. > 0 and . == floor)') || exit 1
 herdr pane neighbor --pane "$parent" --direction right |
   jq -e --arg child "$child" --arg tab "$tab" '.result.neighbor | .neighbor_pane_id == $child and .layout.tab_id == $tab'
 ```
@@ -99,8 +102,10 @@ herdr pane run "$child" "$command"
 
 **Herdr App + hc**
 
+发送给 shell 时清除调用方终端 ID，避免 Core 给命令加上发件人标记。保留本次连接的 socket。
+
 ```sh
-HC_SOCKET="$hc_socket" hc send "$child_terminal" -- "$command"
+env -u HC_TERMINAL_ID HC_SOCKET="$hc_socket" hc send "$child_terminal" -- "$command"
 ```
 
 **Rex**
@@ -120,13 +125,13 @@ rex --autostart=false send -s "$session" -w "$tab" -b "$child" -- "$command" &&
 
 用户告知完成，或命令已明确成功退出后，立即回查第 4 步记录的窗格。确认交接结果，且前台已退出或回到原 shell，然后按宿主关闭该窗格。用户已自行关闭时，直接继续原任务。身份无法核实、命令尚未结束或窗格已被用作其他工作时，保留窗格。
 
-**Herdr CLI** 的窗格编号可能重排，用创建时记下的 shell PID 和原标签页复核。
+**Herdr CLI** 的窗格编号可能重排，用创建时记下的正整数 shell PID 和原标签页复核。创建后或回收时取不到有效 PID，就保留新窗格并说明原因。
 
 ```sh
 [ "${child:?}" != "${parent:?}" ] &&
   herdr pane get "$child" | jq -e --arg t "$tab" '.result.pane.tab_id == $t' >/dev/null &&
   herdr pane process-info --pane "$child" |
-  jq -e --arg pid "${child_shell_pid:?}" '(.result.process_info.shell_pid | tostring) == $pid' >/dev/null &&
+  jq -e --arg pid "${child_shell_pid:?}" '.result.process_info.shell_pid | numbers | select(. > 0 and . == floor) | tostring == $pid' >/dev/null &&
   herdr pane close "$child"
 ```
 
