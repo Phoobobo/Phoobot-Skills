@@ -9,6 +9,7 @@ Reusable personal agent skills for local Mac maintenance and agent coordination.
 | [hybrid-agent-coordination](skills/hybrid-agent-coordination/SKILL.md) | Coordinate independent agent sessions, worktrees, handoffs, and cleanup in the standalone Herdr CLI only. |
 | [herdr-agent-comm](skills/herdr-agent-comm/SKILL.md) | Send agent messages and collect replies in the standalone Herdr CLI only. |
 | [herdr-app-guide](skills/herdr-app-guide/SKILL.md) | Read the local Herdr app guide before explaining or using panes, tabs, layouts, and other features. |
+| [interactive-terminal-handoff](skills/interactive-terminal-handoff/SKILL.md) | Open an adjacent pane for a manual terminal step in Rex or Herdr and close it when the user finishes. |
 | [mo-clean](skills/mo-clean/SKILL.md) | Preview and run Mole clean with protected paths, explicit scope, and verified cleanup results. |
 
 The coordination and maintenance skill instructions are written in Chinese; the Herdr app guide skill is written in English. They preserve user authorization and distinguish sending a message from completing a task.
@@ -25,6 +26,7 @@ Or select a single skill:
 npx skills add Phoobobo/Phoobot-Skills --skill hybrid-agent-coordination
 npx skills add Phoobobo/Phoobot-Skills --skill herdr-agent-comm
 npx skills add Phoobobo/Phoobot-Skills --skill herdr-app-guide
+npx skills add Phoobobo/Phoobot-Skills --skill interactive-terminal-handoff
 npx skills add Phoobobo/Phoobot-Skills --skill mo-clean
 ```
 
