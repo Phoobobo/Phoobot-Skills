@@ -1,0 +1,3 @@
+interface:
+  display_name: "交互终端交接"
+  short_description: "在当前对话旁打开交互窗格，代输命令，并在用户完成后回收"
